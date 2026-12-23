@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>Noël</title>
+<style>
+@font-face{font-family:Sky;src:url(sky.otf)}
+@font-face{font-family:Pen;src:url(script.ttf)}
+@font-face{font-family:Han;src:url(han.ttf)}
+*{box-sizing:border-box;user-select:none}
+body{visibility:hidden;margin:0;background:#050c18;color:#edf7ff;overflow:hidden;touch-action:none}
+canvas{z-index:-1}canvas,main{position:fixed;inset:0}
+main{pointer-events:none;font-size:min(1vw,1.778vh);text-shadow:0 0 .45em #a5dcff90}
+#editor{position:absolute;top:7.1%;left:2.35%;font:1.1em/1.7 monospace;color:#d2e1ee}
+#file{padding-bottom:.33em;margin-bottom:.8em;background:linear-gradient(90deg,#d4afcf,transparent) left bottom/100% 1px no-repeat}
+.row{white-space:pre;position:relative;height:1.7em}
+.row:before{content:attr(data-n);display:inline-block;text-align:right;width:1.55em;margin-right:.84em;font-size:.78em;color:#75889d}
+.row.active:after{content:"";position:absolute;top:.18em;left:-.25em;width:2px;height:1.25em;background:#eeafd0;box-shadow:0 0 6px #fca7d7}
+b{font-weight:400;color:#f1b4d6}
+#letter{position:absolute;left:73%;top:58%;font:1.37em/1.51 Han,serif;letter-spacing:.028em;white-space:pre;color:#dbe3ec;text-shadow:0 0 4px #7ec0ff66}
+#to{font:1.3em/1.45 Han,monospace;margin-bottom:.45em}
+#signature{position:absolute;white-space:nowrap;transform-origin:center;font:4.23em/1.45 Pen,cursive;color:white;filter:drop-shadow(0 0 4px #fff8)}
+nav{position:fixed;bottom:max(1%,env(safe-area-inset-bottom));display:flex;gap:.26em;font-size:clamp(6px,.59vw,14px)}
+#themes{left:.53%;border:1px solid #afa3c422;background:#100d21a6;border-radius:.8em;padding:2px;gap:0}
+#controls{right:.58%}
+button{color:#f4edf9;background:#0c081bc7;border:1px solid #beaaca40;font:600 1em/1.3 Sky,sans-serif;padding:.32em .88em;border-radius:2em;cursor:pointer;position:relative;text-shadow:0 0 4px #98d9ff}
+button:before{content:"";position:absolute;inset:-6px 0}
+#themes button{border-radius:.54em;background:transparent;border-color:transparent;padding:.27em .66em}
+button:hover,button.on,#themes .on{background:#458a9266;border-color:#bcf9ff80;box-shadow:0 0 .85em #aaeaff40}
+#themes button:first-child.on{background:#b8688e66;border-color:#ffc1dd80}
+#far{position:fixed;right:1%;top:1.6%;font:clamp(12px,1.24vw,28px) Han,serif;padding:.24em .54em;border-radius:.46em;border-color:transparent;background:transparent;letter-spacing:.06em}
+#far.on,#far:hover{border-color:#e7f5ff82;box-shadow:0 0 10px #c6eaff44;background:#0b102183}
+#far:after{content:"✦";vertical-align:top;font-size:.45em;margin-left:.5em}
+@media(max-aspect-ratio:1/1){
+main{font-size:1.7vw}#editor{top:6%;font-size:1.24em}#letter{left:auto;right:4%;top:auto;bottom:7%;font-size:1.7em}nav{font-size:9px;bottom:max(2%,env(safe-area-inset-bottom))}#signature{font-size:5em}}
+/* CUSTOM_CSS */
+</style>
+</head><body><template id="stage">
+<main><section id="editor"><div id="file"></div></section><section id="letter"><div id="to"></div><div id="message"></div></section><div id="signature"></div></main>
+<nav id="themes"><button></button><button></button></nav><button id="far"></button><nav id="controls"><button></button><button></button><button></button><button></button></nav>
+<button id="customize" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>定制祝福</button>
+<dialog id="maker" aria-labelledby="makerTitle">
+ <header><span aria-hidden="true">✧</span><h1 id="makerTitle">定制祝福</h1><button id="dismiss" aria-label="关闭">×</button></header>
+ <p>只填名字，就能送出原版祝福。</p>
+ <label for="friend">朋友的名字</label><input id="friend" placeholder="闪亮的你" autocomplete="off" maxlength="300">
+ <label for="wishes">祝福语 <small id="count"></small></label><textarea id="wishes" rows="5" maxlength="2048"></textarea>
+ <label for="sender">赠送者署名 <small>选填</small></label><input id="sender" placeholder="你的名字" autocomplete="off" maxlength="300">
+ <div class="actions"><button id="preview">预览效果</button><button id="generate">生成专属链接</button></div>
+ <div id="result" hidden><input id="address" readonly aria-label="专属链接"><button id="copyLink">复制链接</button></div>
+ <div class="actions extra"><button id="download">导出独立 HTML</button><button id="resetGift">恢复默认</button></div>
+ <p id="hint"></p><div id="notice" role="status"></div>
+</dialog>
+</template>
+<script>document.body.append(document.getElementById('stage').content.cloneNode(true))</script>
+<script src="three.js"></script><script src="config.js"></script><script src="scene.js"></script><script src="effects.js"></script><script src="app.js"></script><script src="gift.js"></script></body></html>

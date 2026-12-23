@@ -1,0 +1,27 @@
+#customize{display:flex;align-items:center;gap:6px;position:fixed;top:max(1.8%,env(safe-area-inset-top));left:2.35%;font:12px/1.3 system-ui,sans-serif;letter-spacing:.08em;padding:7px 12px;background:linear-gradient(120deg,#1b465b85,#26233f80);border-color:#bbfaff50;color:#daf9ff;box-shadow:inset 0 1px #ffffff16}
+#customize[hidden],#result[hidden]{display:none}
+#customize svg{color:#99f3eb}
+@media(max-height:700px){#customize{top:1%;font-size:11px;padding:4px 9px}body:has(#customize:not([hidden])) #editor{top:max(7.1%,35px)}}
+#maker{width:min(390px,92vw);max-height:90vh;max-height:90dvh;overscroll-behavior:contain;touch-action:pan-y;overflow:auto;scrollbar-width:thin;color:#ecfaff;color-scheme:dark;font:14px/1.5 system-ui,sans-serif;padding:20px 23px;border-radius:24px;border:1px solid #cdf9ff47;background:radial-gradient(ellipse at 0 0,#20747560,transparent 57%),linear-gradient(145deg,#0e2039d9,#17132de6);backdrop-filter:blur(23px);-webkit-backdrop-filter:blur(23px);box-shadow:0 22px 88px #02081795,inset 0 1px #ffffff20}
+#maker::backdrop{background:#01081663}
+#maker header,#maker label,.actions,#result{display:flex;align-items:center;gap:10px}
+#maker header span{font-size:26px;color:#90f6e6;text-shadow:0 0 12px #88f8ff}
+#maker h1{font:600 20px system-ui;letter-spacing:.08em;margin:0}
+#maker p,#maker small,#notice{margin:3px 0;color:#bfcfe4;font-size:12px}
+#maker label{margin:12px 0 5px;justify-content:space-between}
+#maker input,#maker textarea{display:block;user-select:text;-webkit-user-select:text;touch-action:auto;resize:vertical;font:16px/1.45 system-ui,sans-serif;color:#fff;background:#030d214d;border-radius:11px;width:100%;min-width:0;padding:8px 12px;border:1px solid #c5eaff38;caret-color:#89fff0}
+#maker input:focus,#maker textarea:focus{outline:1px solid #8cede2}
+#maker button{font:500 14px system-ui;border-radius:12px;padding:10px 8px;white-space:nowrap}
+#maker button:before{display:none}
+#maker #dismiss{margin-left:auto;font:22px/1 system-ui;padding:5px 9px;border-radius:50%;background:transparent}
+.actions,#result{margin-top:14px}
+.actions button{flex:1;background:#cfeeff10}
+#maker #generate{color:#072a35;background:linear-gradient(115deg,#9feee3,#bbd2ff);text-shadow:none;font-weight:600}
+#maker #copyLink{padding-inline:12px}
+#maker .extra{margin:6px 0}
+#maker .extra button{background:none;border-color:transparent;font-size:13px;color:#b0ecea}
+#maker button:hover{filter:brightness(1.15);border-color:#9feee3}
+#notice{color:#9ff7df;overflow-wrap:anywhere}
+#letter.personal{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.38;font-family:Han,system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif;width:25vw}
+#letter.personal #to{font-family:inherit;line-height:1.25;margin-bottom:.3em}
+@media(max-aspect-ratio:1/1){#letter.personal{width:91vw;text-align:right;bottom:max(7%,44px)}}
