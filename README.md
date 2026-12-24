@@ -1,19 +1,31 @@
 # Noël · 3D 粒子圣诞树
 
-[打开圣诞树](https://denglongfa831-cmyk.github.io/noel/) · [下载单文件 HTML](https://github.com/denglongfa831-cmyk/noel/raw/refs/heads/main/index.html) · [下载完整源码](https://github.com/denglongfa831-cmyk/noel/archive/refs/heads/main.zip)
+[现有正式站](https://denglongfa831-cmyk.github.io/noel/) · [GitHub](https://github.com/denglongfa831-cmyk/noel)
 
-爱心光轨、粒子圣诞树和烟花随音乐依次出现。轻点天空可发射烟花，拖动旋转，双指缩放。若浏览器拦截音乐，轻点画面即可播放。
+本地同步开发版暂为无声预览。目标录音为 Mariah Carey 1994 年原版《All I Want for Christmas Is You》。尚未收到授权母带或完成逐拍编排，正式站维持原版。请勿将无声预览覆盖到正式站。
+
+## 打开与互动
+
+用支持 WebGL 2 的浏览器打开 index.html。脚本、字体及配置均内嵌。爱心光轨带出光环，粒子汇聚成树，螺旋灯带与树顶星星依次点亮，随后出现烟花、英文手写与中文祝福。可切换主题、星海远眺、3D 全景，轻点天空发射烟花，拖动旋转，双指缩放。有声构建若遇自动播放限制，轻点开启音乐。静音保留媒体时钟，重播放回开头。
 
 ## 送出祝福
 
-1. 点「定制祝福」，只填朋友的名字即可沿用原版祝福，也可改写正文并署名。
-2. 点「预览效果」，确认后生成并复制专属链接。朋友打开后会从头播放，自动隐藏编辑入口。
-3. 离线发送可选「导出独立 HTML」。收件人保存文件后，用支持 WebGL 2 的浏览器打开。
+1. 点「定制祝福」，填写名字，按需改写正文及署名。正文最多 160 字、8 行。
+2. 点「预览效果」从姓名出现前进入。点「生成专属链接」并复制。分享地址固定为正式站，当前收件人看到的是线上版本。兼容旧查询参数和 #gift=1 链接。链接含可读原文，请只发给合适的人。
+3. 「导出独立 HTML」会连同祝福、渲染程序和当前构建内的资源一起保存。收件人模式隐藏编辑入口。本次导出无音乐。
 
-链接中包含可读的祝福原文，请只分享给合适的人。
+## 构建及校时
 
-## 修改与发布
+- 运行 `python3 build.py` 重新生成无声 index.html。运行 `node test-sync.js` 检查映射单调性和时钟。原版稳定提交为 `636d06c1a46b5845cefeea8a933f12dc896685e5`。
+- src/config.js 保存文案与正式地址。src/sync.js 定义场景坐标、单调三次插值与反向求时。src/effects.js 批量生成烟花，按逆映射提前 0.61 秒发射。手动烟花使用真实经过时间。src/app.js 负责播放、镜头、手写及单一渲染循环。src/gift.js 根据姓名标记反求预览入口。src/scene.js 保留原 GPU 粒子、倒影及辉光。许可见 src/*-license.txt。
+- 有声构建需要已授权本地文件和 FFmpeg、ffprobe。分析另需 Python 的 librosa 0.11。先以完整录音评估段落，若剪辑则对最终文件重新分析。示例命令如下。
 
-可直接打开 `index.html`。它已内嵌音乐、字体和脚本。源码在 `src/`，默认文案与分享网址在 `src/config.js`。自行部署时请将 `shareBase` 改为自己的正式网址。
+```sh
+python3 -m pip install "librosa>=0.11,<0.12"
+python3 analyze.py ../master.m4a > ../markers.json
+python3 build.py --audio ../master.m4a --markers ../markers.json
+```
 
-修改源码后，在仓库根目录运行 `python3 build.py` 重新生成 `index.html`，无需安装第三方依赖。将源码与生成的文件一起提交到 `main`，GitHub Pages 会从根目录发布。字体和 Three.js 许可见 `src/*-license.txt`。
+在第二和第三条命令间须人工审听并填写 markers.json 的 points。分析输出包括文件指纹、时长、全局 BPM 估计、候选拍点、起音强度及每 200 毫秒的均方根能量。自由速度前奏、人声和副歌边界须逐段复核。每个标记为 [录音秒数, 场景坐标]，两列严格递增，从 [0,0] 到 [音频实长,30.6]。场景坐标见 REPORT.md。可在任意烟花爆点增加标记。映射不会修改音高或播放速度。长版需要按乐段另排后续镜头及烟花，不宜直接拉伸整场。
+
+有声构建直接内嵌原文件，浏览器需支持其编码。核实公开托管、配乐同步及 HTML 再分发授权，完成真机、重播及离线验收后，再发布到 main 根目录并复核正式站。更换录音或剪辑后旧标记不能复用。

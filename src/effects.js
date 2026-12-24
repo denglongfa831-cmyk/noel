@@ -70,7 +70,7 @@ const ballistic=`float dt=t-event.x;float age=dt-info.x*.166*event.w;float h=max
     (dt>=0. && (age<0. || h>=.94))){
   col=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;
  }
- float f=(1.-exp(-h*mix(4.8,7.2,step(2.8,event.x)*(1.-step(3.,event.x)))))*info.z;
+ float f=(1.-exp(-h*mix(4.8,7.2,step(1.89,event.w)*(1.-step(1.91,event.w)))))*info.z;
  vec2 p=origin+pos.xy*vec2(1./aspect,1.)*event.z*f;
  p.y+=h*h*event.y; p.x+=h*h*.042*sin(info.y*128.)/aspect;
  float ramp=sat((dt+.61-info.x*.18)/.61);
@@ -83,6 +83,7 @@ const ballistic=`float dt=t-event.x;float age=dt-info.x*.166*event.w;float h=max
  else col*=step(0.,age);
  `
 // All scheduled launches share one immutable geometry and one draw range.
+const fireClock={value:0}
 const bursts=batch()
 bursts.launch=[]
 function queueBurst(t,x,y,r,c,life=1.46,big=false){
@@ -97,12 +98,12 @@ function queueBurst(t,x,y,r,c,life=1.46,big=false){
 }
 function schedule(){
  for(let [t,x,y,r,c,l] of [[1.26,219,154,113,1],[1.78,838,172,106,2],[2.33,149,227,58,0],[2.89,512,303,249,0,1.9],[3.34,232,167,100,1],[3.75,847,140,143,2],[4.45,85,237,76,0],[4.67,943,203,60,0],[5.4,795,148,130,1],[5.55,184,171,87,2],[6.61,817,190,78,2],[7.13,184,193,73,1],[9.37,302,153,148,1],[9.39,723,153,145,2],[9.92,132,197,81,0],[9.92,890,197,81,0],[10.29,242,171,146,0,2.42],[10.29,782,171,146,0,2.42],[10.57,371,88,86,0],[10.57,650,88,86,0],[10.95,124,134,82,3],[11.12,856,169,101,1],[11.74,362,112,78,0],[11.86,943,170,96,0],[12.4,95,142,91,1],[12.81,744,156,128,0,2.5],[13.84,307,121,92,3],[14.2,827,145,136,1,2.3],[15.83,247,162,76,0],[22.63,691,106,55,0],[25.43,335,109,62,1],[26.44,663,112,83,2]]){
- queueBurst(t,x/1024,y/576,r,c,l,t===2.89||l>2)
+ queueBurst(score.seconds(t),x/1024,y/576,r,c,l,t===2.89||l>2)
  }}
 schedule()
 const show=cloud(bursts,`int id=int(launch);vec4 event=events[id];
  vec2 origin=origins[id];vec3 tint=tints[id];`+ballistic,dotFrag,T.Points,
- {events:{value:events},origins:{value:origins},tints:{value:tints}})
+ {t:fireClock,events:{value:events},origins:{value:origins},tints:{value:tints}})
 show.material.vertexShader=`attribute float launch;uniform vec4 events[${shows.length}];
  uniform vec2 origins[${shows.length}];uniform vec3 tints[${shows.length}];`+show.material.vertexShader
 
@@ -110,20 +111,21 @@ function newSlot(){
  const b=batch()
  fillBurst(b,false)
  const event=new T.Vector4(0,0,0,1),origin=new T.Vector2(),tint=new T.Vector3()
- const o=cloud(b,ballistic,dotFrag,T.Points,{event:{value:event},origin:{value:origin},tint:{value:tint}})
+ const o=cloud(b,ballistic,dotFrag,T.Points,{t:fireClock,event:{value:event},origin:{value:origin},tint:{value:tint}})
  o.material.vertexShader='uniform vec4 event;uniform vec2 origin;uniform vec3 tint;'+o.material.vertexShader
  const slot={o,event,origin,tint,stop:-1}
  slots.push(slot)
  return slot
 }
 function fire(at,x,y,size=80,color=0){
- const slot=slots.find(a=>a.stop<time)||newSlot()
+ const slot=slots.find(a=>a.stop<elapsed)||newSlot()
  slot.event.set(at,.07,size/576,1.46)
  slot.origin.set(x,y)
  slot.tint.fromArray(palette[color])
  slot.stop=at+1.46*1.106
 }
 function updateFire(t){
+ fireClock.value=t
  let first=-1,end=0
  for(const e of shows){
   if(t<e.start)break

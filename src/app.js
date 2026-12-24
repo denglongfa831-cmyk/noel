@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button, #far')],sig=$('signature'),audio=new Audio(C.music)
+const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button, #far')],sig=$('signature'),audio=C.music?new Audio(C.music):null
 document.title=sig.textContent=C.title;$('file').textContent=C.file
 buttons.forEach((b,i)=>b.textContent=C.buttons[i])
 const rows=C.code.map((line,i)=>{
@@ -25,7 +25,7 @@ function writing(t,f){
  sig.style.left=(50-(portrait?23:32)*away)+'%';sig.style.top=((portrait?72:90.9)-(portrait?57:74)*away)+'%'
  sig.style.transform='translate(-50%,-50%) skewX(-9deg) scale('+(1.09-.20*away)+','+(1-.17*away)+')'
  sig.style.color=away>.5?'#e8d5e3':'white'
- let a=clamp((t-10.63)/2.58),p=100*(a+.005*sin(a*90))
+ let a=clamp((t-cues.pen)/(cues.inkEnd-cues.pen)),p=100*(a+.005*sin(a*90))
  if(!ink(a))sig.style.clipPath='polygon(-10% 0,'+(p-2)+'% 0,'+(p+.4)+'% 50%,'+(p-3)+'% 100%,-10% 100%)'
  sig.style.opacity=s(10.63,10.78,t)
  for(let j of [2,3,4])buttons[j].hidden=t<(j===2?11.6:12.6)
@@ -76,12 +76,38 @@ function ink(a){
 let time=0,prev=0,angle=0,tilt=0,zoom=1,pink=0,view=0,override=null,spin=false,mute=false
 const frameParam=new URLSearchParams(location.search).get('frame')
 const fixed=frameParam!==null&&Number.isFinite(+frameParam)?Math.max(0,+frameParam):null
-function play(){
- if($('maker').open||!ready||lost||document.hidden||mute||!audio.paused||fixed!==null||time>=30.633)return
- audio.currentTime=time;audio.play().catch(()=>{})
+let elapsed=0,waiting=false,blocked=false,failed=false,generation=0
+const startMusic=$('startMusic')
+startMusic.onclick=play
+if(audio){
+ audio.preload='auto'
+ audio.onseeked=()=>{if(!audio.paused&&audio.readyState>=3)waiting=false}
+ audio.onplaying=()=>{startMusic.hidden=true;waiting=false;blocked=false;buttons[5].title=''}
+ audio.onwaiting=audio.onseeking=()=>{waiting=true}
+ audio.onerror=()=>{startMusic.hidden=true;failed=true;waiting=false;buttons[5].title='音频加载失败，继续无声播放'}
+}else{
+ buttons[5].title='预览版未嵌入授权录音'
 }
-function replay(){
- audio.pause();audio.currentTime=0;prev=performance.now();time=angle=tilt=view=0;override=null;zoom=1;spin=false
+function play(){
+ if(!audio||failed||$('maker').open||!ready||lost||document.hidden||!audio.paused||fixed!==null||elapsed>=score.duration)return
+ const token=++generation
+ waiting=true
+ audio.muted=mute
+ if(Math.abs(audio.currentTime-elapsed)>.025)audio.currentTime=elapsed
+ audio.play().catch(e=>{
+  if(token!==generation)return
+  waiting=false
+  blocked=e.name==='NotAllowedError'
+  startMusic.hidden=!blocked||mute
+  if(blocked)buttons[5].title='轻点画面开始音乐'
+  else if(e.name!=='AbortError')failed=true
+ })
+}
+function replay(start=0){
+ generation++;audio?.pause();waiting=blocked=false
+ elapsed=start;time=score.scene(start)
+ if(audio&&!failed)audio.currentTime=start
+ prev=performance.now();angle=tilt=view=0;override=null;zoom=1;spin=false
  for(const slot of slots)slot.stop=-1
  play()
 }
@@ -89,15 +115,15 @@ buttons.forEach((b,i)=>b.onclick=()=>{
  if(i<2)pink=1-i
  if(i===2)override=+(override===null?!desired():!override)
  if(i===3){spin=!spin;if(!spin){angle=tilt=0;zoom=1}}
- if(i===4)for(let j=0;j<6;j++)fire(time+.62+j*.23,j%2?.68+R()*.26:.05+R()*.25,.14+R()*.23,74+R()*73,j%5)
- if(i===5){mute=!mute;audio.muted=mute;b.textContent=C.buttons[mute?7:5]}
+ if(i===4)for(let j=0;j<6;j++)fire(elapsed+.62+j*.23,j%2?.68+R()*.26:.05+R()*.25,.14+R()*.23,74+R()*73,j%5)
+ if(i===5){mute=!mute;startMusic.hidden=true;if(audio)audio.muted=mute;b.textContent=C.buttons[mute?7:5]}
  if(i===6)replay()
  play()
 })
-function desired(){return override??+(C.autoCamera&&time>=21.86&&time<29.05)}
+function desired(){return override??+(C.autoCamera&&time>=cues.away&&time<cues.back)}
 let fingers=new Map(),down
 const dist=()=>{let [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
-document.addEventListener('pointerdown',e=>{if(e.target!==buttons[5]&&e.target!==$('customize'))play()})
+document.addEventListener('pointerdown',e=>{if(e.target!==startMusic&&e.target!==buttons[5]&&e.target!==$('customize'))play()})
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);down=fingers.size===1?e:null
 }
@@ -107,7 +133,7 @@ canvas.onpointermove=e=>{
  if(down&&Math.hypot(e.x-down.x,e.y-down.y)<5)return
  down=null;angle+=(e.x-p.x)*.007;tilt=Math.max(-.72,Math.min(.72,tilt+(e.y-p.y)*.004));fingers.set(e.pointerId,e)
 }
-canvas.onpointerup=e=>{if(down)fire(time+.22,e.x/W,e.y/H,98,Math.floor(R()*5));down=null;fingers.delete(e.pointerId)}
+canvas.onpointerup=e=>{if(down)fire(elapsed+.22,e.x/W,e.y/H,98,Math.floor(R()*5));down=null;fingers.delete(e.pointerId)}
 canvas.onpointercancel=e=>{fingers.delete(e.pointerId);down=null}
 canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.53,Math.min(2.3,zoom*exp(-e.deltaY*.001)))}
 let lastStates=-1,ready=false,lost=false,raf=0
@@ -118,7 +144,7 @@ function resume(){
  raf=requestAnimationFrame(render)
 }
 function suspend(){
- cancelAnimationFrame(raf);raf=0;audio.pause()
+ cancelAnimationFrame(raf);raf=0;generation++;audio?.pause();waiting=false
  fingers.clear();down=null
 }
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
@@ -129,11 +155,16 @@ function render(now){
  if(lost||document.hidden)return
  const dt=Math.max(0,now-prev)*.001
  prev=Math.max(prev,now)
- // Audio timestamps may stall or jump. Slew at most 3%, never seek the picture.
- const error=!audio.paused&&audio.readyState>=2?audio.currentTime-time-dt:0
- time=fixed??(time+dt*(1+Math.max(-.03,Math.min(.03,error*.45))))
- if(fixed!==null)view=s(21.86,23.35,time)-s(29.05,30.53,time)
- else view+=Math.sign(desired()-view)*Math.min(dt/1.55,Math.abs(desired()-view))
+ if(fixed!==null)elapsed=fixed
+ else{
+  const active=audio&&!failed&&!audio.ended
+  elapsed=advance(elapsed,dt,active&&!audio.paused?audio.currentTime:null,
+   active&&(waiting||audio.seeking||blocked&&!mute))
+ }
+ time=score.scene(elapsed)
+ const autoView=C.autoCamera?clamp((time-cues.away)/(cues.distant-cues.away))-clamp((time-cues.back)/(cues.end-cues.back)):0
+ if(override===null)view=autoView
+ else view+=Math.sign(override-view)*Math.min(dt/1.55,Math.abs(override-view))
  let f=s(0,1,view)
  U.t.value=time;U.farView.value=f;U.pink.value+=(pink-U.pink.value)*Math.min(1,dt*5)
  const states=pink|desired()<<1|spin<<2|mute<<3
@@ -158,7 +189,7 @@ function render(now){
  river.visible=time>4.08&&time<6.94;halos.visible=time>3&&time<5.66
  iceDust.visible=time>5.35;tree.visible=time>5.84;crystal.visible=time>8.23
  skyLetters.visible=time>17.68&&(time<21.98||time>28.74)&&f<.45
- writing(time,f);updateFire(time);draw();document.body.style.visibility="visible"
+ writing(time,f);updateFire(elapsed);draw();document.body.style.visibility="visible"
  if(fixed===null&&!lost)raf=requestAnimationFrame(render)
 }
 // Upload static buffers and link the post-processing programs before starting audio.

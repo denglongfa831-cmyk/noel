@@ -5,5 +5,5 @@ window.NOEL = {
  file:"noel.js",
  code:["// Aurora on ice","const tree = new Pine();","","const light = ice.spark();","await light.traceLove();","const dust = light.burst();","dust.unfold(aurora);","tree.gather(dust);","await tree.weave();","","tree.tip = star(dust);","sky.bloom(tree.tip);",'write("Merry Christmas");'],
  buttons:["粉色星河","极光秘境","星海远眺","3D 全景","烟花","静音","重播","开音"],
- music:"music.m4a", autoCamera:true
+ music:null, points:null, autoCamera:true
 }

@@ -60,7 +60,7 @@ const gift=(()=>{
   personal=!!(v.friend||v.sender||v.wishes!==defaults)
   const recipient=v.friend?'TO: '+v.friend:C.to
   const text=v.wishes+(v.sender?'\n—— '+v.sender:'')
-  runs=[run('to',recipient,12.77,12,.7),run('message',text,13.48,20.1,5.6)]
+  runs=[run('to',recipient,cues.name,12,.7),run('message',text,cues.message,20.1,cues.read-cues.message)]
   letter.classList.toggle('personal',personal)
   letter.style.fontSize=letter.style.minHeight=''
   fit()
@@ -137,8 +137,7 @@ const gift=(()=>{
   $('resetGift').onclick=()=>{reset();notice('已恢复原版祝福。')}
   $('preview').onclick=action(v=>{
    apply(v)
-   replay()
-   time=12.65
+   replay(previewStart)
    close()
   })
   $('generate').onclick=action(async v=>{

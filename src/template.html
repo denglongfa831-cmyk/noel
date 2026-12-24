@@ -29,11 +29,13 @@ button:hover,button.on,#themes .on{background:#458a9266;border-color:#bcf9ff80;b
 #far:after{content:"✦";vertical-align:top;font-size:.45em;margin-left:.5em}
 @media(max-aspect-ratio:1/1){
 main{font-size:1.7vw}#editor{top:6%;font-size:1.24em}#letter{left:auto;right:4%;top:auto;bottom:7%;font-size:1.7em}nav{font-size:9px;bottom:max(2%,env(safe-area-inset-bottom))}#signature{font-size:5em}}
+#startMusic{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);background:#142743de;color:white;border:1px solid #effaff7a;border-radius:2em;padding:.8em 1.6em;font:16px Han,serif;cursor:pointer}
 /* CUSTOM_CSS */
 </style>
 </head><body><template id="stage">
 <main><section id="editor"><div id="file"></div></section><section id="letter"><div id="to"></div><div id="message"></div></section><div id="signature"></div></main>
 <nav id="themes"><button></button><button></button></nav><button id="far"></button><nav id="controls"><button></button><button></button><button></button><button></button></nav>
+<button id="startMusic" hidden>轻点开启音乐</button>
 <button id="customize" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>定制祝福</button>
 <dialog id="maker" aria-labelledby="makerTitle">
  <header><span aria-hidden="true">✧</span><h1 id="makerTitle">定制祝福</h1><button id="dismiss" aria-label="关闭">×</button></header>
@@ -48,4 +50,4 @@ main{font-size:1.7vw}#editor{top:6%;font-size:1.24em}#letter{left:auto;right:4%;
 </dialog>
 </template>
 <script>document.body.append(document.getElementById('stage').content.cloneNode(true))</script>
-<script src="three.js"></script><script src="config.js"></script><script src="scene.js"></script><script src="effects.js"></script><script src="app.js"></script><script src="gift.js"></script></body></html>
+<script src="three.js"></script><script src="config.js"></script><script src="scene.js"></script><script src="sync.js"></script><script src="effects.js"></script><script src="app.js"></script><script src="gift.js"></script></body></html>
