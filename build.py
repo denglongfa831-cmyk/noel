@@ -7,10 +7,15 @@ import json
 import math
 import subprocess
 
+root=Path(__file__).parent
+src=root/"src"
 parser = argparse.ArgumentParser()
 parser.add_argument('--audio', type=Path)
 parser.add_argument('--markers', type=Path)
 args = parser.parse_args()
+if not args.audio and not args.markers:
+    args.audio=src/'music.mp3'
+    args.markers=src/'markers.json'
 if bool(args.audio) != bool(args.markers):
     parser.error('音频和标记必须一起提供')
 if args.audio:
@@ -31,8 +36,6 @@ if args.audio:
         or abs(points[-1][0]-duration)>.1):
         parser.error('请核对双轴标记、顺序和音频终点')
     track = 'data:'+mime+';base64,'+b64encode(raw).decode()
-root=Path(__file__).parent
-src=root/'src'
 html=(src/'template.html').read_text().replace('/* CUSTOM_CSS */',(src/'gift.css').read_text())
 def inline(m):
  js=(src/m[1]).read_text()

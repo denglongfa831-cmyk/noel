@@ -27,7 +27,7 @@ for(let j=0;j<3;j++){
  `+project+`
  col=mix(vec3(.53,.85,1.),vec3(.79,.6,1.),.5+.5*info.y)*bright;`
  intro.push(cloud(path,vs,lineFrag,T.Line))
- if(j===2)intro.push(cloud(pathDust,vs+`gl_PointSize=scale*(1.7+info.z*4.2);col*=info.w*1.4*(.78+.44*sin(info.z*58.+t*8.));`))
+ if(j===2)intro.push(cloud(pathDust,vs+`gl_PointSize=scale*(1.7+info.z*4.2);col*=info.w*1.4*(.78+.24*pulse+.44*sin(info.z*58.+t*8.));`))
 }
 const flareFrag=`vec2 p=gl_PointCoord*2.-1.;float r=length(p);float a=exp(-r*10.)*.74+exp(-r*40.)*4.+exp(-abs(p.y)*155.-abs(p.x)*3.)+exp(-60.*(abs(p.x)+abs(p.y)))*3.;gl_FragColor=vec4(col*a,1.);`
 function flare(x,y,size,start,end){
@@ -99,7 +99,20 @@ function queueBurst(t,x,y,r,c,life=1.46,big=false){
 function schedule(){
  for(let [t,x,y,r,c,l] of [[1.26,219,154,113,1],[1.78,838,172,106,2],[2.33,149,227,58,0],[2.89,512,303,249,0,1.9],[3.34,232,167,100,1],[3.75,847,140,143,2],[4.45,85,237,76,0],[4.67,943,203,60,0],[5.4,795,148,130,1],[5.55,184,171,87,2],[6.61,817,190,78,2],[7.13,184,193,73,1],[9.37,302,153,148,1],[9.39,723,153,145,2],[9.92,132,197,81,0],[9.92,890,197,81,0],[10.29,242,171,146,0,2.42],[10.29,782,171,146,0,2.42],[10.57,371,88,86,0],[10.57,650,88,86,0],[10.95,124,134,82,3],[11.12,856,169,101,1],[11.74,362,112,78,0],[11.86,943,170,96,0],[12.4,95,142,91,1],[12.81,744,156,128,0,2.5],[13.84,307,121,92,3],[14.2,827,145,136,1,2.3],[15.83,247,162,76,0],[22.63,691,106,55,0],[25.43,335,109,62,1],[26.44,663,112,83,2]]){
  queueBurst(score.seconds(t),x/1024,y/576,r,c,l,t===2.89||l>2)
- }}
+ }
+ // Continue the same GPU batch after the distant motifs. Launches lead
+ // impacts by 610 ms, the largest pair opens under the sustained vocal.
+ for(const [at,x,y,r,color,life] of [
+  [43.178,.18,.28,82,1],[43.967,.83,.22,98,2],
+  [44.768,.28,.21,128,0,1.9],[45.581,.74,.2,124,3,1.9],
+  [46.37,.09,.33,77,2],[46.777,.91,.31,81,1],
+  [47.171,.37,.14,72,4],[47.589,.64,.13,68,0],
+  [47.972,.205,.245,158,0,2.5],[47.972,.795,.245,158,2,2.5],
+  [48.785,.095,.38,90,1],[49.18,.91,.33,85,3],
+  [49.575,.32,.17,102,4,1.85],[50.364,.68,.18,108,0,1.85],
+  [51.165,.14,.23,66,2],[51.572,.86,.22,61,1]
+ ])queueBurst(at,x,y,r,color,life,life>=1.9)
+}
 schedule()
 const show=cloud(bursts,`int id=int(launch);vec4 event=events[id];
  vec2 origin=origins[id];vec3 tint=tints[id];`+ballistic,dotFrag,T.Points,

@@ -1,31 +1,22 @@
 # Noël · 3D 粒子圣诞树
 
-[现有正式站](https://denglongfa831-cmyk.github.io/noel/) · [GitHub](https://github.com/denglongfa831-cmyk/noel)
+[打开圣诞树](https://denglongfa831-cmyk.github.io/noel/) · [下载独立 HTML](https://github.com/denglongfa831-cmyk/noel/raw/refs/heads/main/index.html) · [下载源码](https://github.com/denglongfa831-cmyk/noel/archive/refs/heads/main.zip) · [时间表和测试记录](REPORT.md)
 
-当前正式版为无声版，已移除旧配乐。目标录音为 Mariah Carey 1994 年原版《All I Want for Christmas Is You》，待取得授权音频后再进行逐拍编排。
+音乐采用项目方提供的 Mariah Carey《All I Want for Christmas Is You》片段。53.55 秒内，光轨闭合成心，星星随重音亮起。祝福浮现后，镜头拉远再回到树前，手写文字与双侧烟花一同迎来副歌尾音。音乐按项目授权使用，其他用途请自行确认权利。
 
-## 打开与互动
+## 观看与分享
 
-用支持 WebGL 2 的浏览器打开 index.html。脚本、字体及配置均内嵌。爱心光轨带出光环，粒子汇聚成树，螺旋灯带与树顶星星依次点亮，随后出现烟花、英文手写与中文祝福。可切换主题、星海远眺、3D 全景，轻点天空发射烟花，拖动旋转，双指缩放。有声构建若遇自动播放限制，轻点开启音乐。静音保留媒体时钟，重播放回开头。
+1. 用支持 WebGL 2 的浏览器打开网页或保存的 index.html。遇到自动播放限制时，点「轻点开启音乐」。静音保持进度，重播从头开始。
+2. 切换极光和星河主题，试试星海远眺或 3D 全景。轻点天空放烟花，拖动旋转，双指或滚轮缩放。
+3. 点「定制祝福」，填写姓名、祝福语和署名。正文最多 160 字、8 行。预览从姓名出现前 0.12 秒开始。
+4. 生成并复制专属链接。链接包含可读的祝福原文，请只发给合适的人。旧查询参数和 #gift=1 链接继续可用，收件人模式自动隐藏编辑入口。
+5. 点「导出独立 HTML」可将祝福、音乐、字体和程序一起保存。下载后用浏览器打开，无需网络。部分手机内置文件预览器不支持 WebGL 或音频播放。
 
-## 送出祝福
+## 修改与构建
 
-1. 点「定制祝福」，填写名字，按需改写正文及署名。正文最多 160 字、8 行。
-2. 点「预览效果」从姓名出现前进入。点「生成专属链接」并复制。分享地址固定为正式站，当前收件人看到的是线上版本。兼容旧查询参数和 #gift=1 链接。链接含可读原文，请只发给合适的人。
-3. 「导出独立 HTML」会连同祝福、渲染程序和当前构建内的资源一起保存。收件人模式隐藏编辑入口。本次导出无音乐。
-
-## 构建及校时
-
-- 运行 `python3 build.py` 重新生成无声 index.html。运行 `node test-sync.js` 检查映射单调性和时钟。原版稳定提交为 `636d06c1a46b5845cefeea8a933f12dc896685e5`。
-- src/config.js 保存文案与正式地址。src/sync.js 定义场景坐标、单调三次插值与反向求时。src/effects.js 批量生成烟花，按逆映射提前 0.61 秒发射。手动烟花使用真实经过时间。src/app.js 负责播放、镜头、手写及单一渲染循环。src/gift.js 根据姓名标记反求预览入口。src/scene.js 保留原 GPU 粒子、倒影及辉光。许可见 src/*-license.txt。
-- 有声构建需要已授权本地文件和 FFmpeg、ffprobe。分析另需 Python 的 librosa 0.11。先以完整录音评估段落，若剪辑则对最终文件重新分析。示例命令如下。
-
-```sh
-python3 -m pip install "librosa>=0.11,<0.12"
-python3 analyze.py ../master.m4a > ../markers.json
-python3 build.py --audio ../master.m4a --markers ../markers.json
-```
-
-在第二和第三条命令间须人工审听并填写 markers.json 的 points。分析输出包括文件指纹、时长、全局 BPM 估计、候选拍点、起音强度及每 200 毫秒的均方根能量。自由速度前奏、人声和副歌边界须逐段复核。每个标记为 [录音秒数, 场景坐标]，两列严格递增，从 [0,0] 到 [音频实长,30.6]。场景坐标见 REPORT.md。可在任意烟花爆点增加标记。映射不会修改音高或播放速度。长版需要按乐段另排后续镜头及烟花，不宜直接拉伸整场。
-
-有声构建直接内嵌原文件，浏览器需支持其编码。核实公开托管、配乐同步及 HTML 再分发授权，完成真机、重播及离线验收后，再发布到 main 根目录并复核正式站。更换录音或剪辑后旧标记不能复用。
+- 安装 Python 3 和 FFmpeg（含 ffprobe），在仓库根目录执行 `python3 build.py`。构建会检查 src/music.mp3 与 src/markers.json 的文件指纹、时长和坐标顺序，重新生成单文件 index.html。
+- src/config.js 管理文字和正式站地址。src/app.js 管理媒体、镜头、手写及单一渲染循环。src/gift.js 负责定制与导出。src/scene.js 和 src/effects.js 保留 GPU 粒子、批量烟花、倒影和辉光。字体及 Three.js 许可见 src/*-license.txt。
+- src/markers.json 每对数值依次为录音秒数和原场景坐标。src/sync.js 进行单调三次插值、反向求时和重音脉冲计算。前 32 枚烟花由场景坐标反求爆点，后 16 枚在 src/effects.js 中直接按录音秒数编排。切换录音时须重新校准这两组数据及脉冲。
+- 分析已有授权文件可执行 `python3 -m pip install librosa==0.11.0` 和 `python3 analyze.py src/music.mp3 > analysis.json`。输出为候选拍点、起音强度和能量，需审听确认并填写 points。请勿用未校准的分析结果覆盖发布标记。
+- 执行 `node test-sync.js` 检查时钟与全部标记。tests 下的浏览器测试使用 Python Playwright 和 /usr/bin/chromium。在临时输出目录中运行脚本可避免把截图和测试祝福加入源码。
+- 发布时将源码与构建结果一起推送至 main。回滚参考为上一版 82be0ff。

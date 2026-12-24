@@ -27,7 +27,7 @@ function writing(t,f){
  sig.style.color=away>.5?'#e8d5e3':'white'
  let a=clamp((t-cues.pen)/(cues.inkEnd-cues.pen)),p=100*(a+.005*sin(a*90))
  if(!ink(a))sig.style.clipPath='polygon(-10% 0,'+(p-2)+'% 0,'+(p+.4)+'% 50%,'+(p-3)+'% 100%,-10% 100%)'
- sig.style.opacity=s(10.63,10.78,t)
+ sig.style.opacity=s(cues.pen,cues.pen+.065,t)
  for(let j of [2,3,4])buttons[j].hidden=t<(j===2?11.6:12.6)
 }
 // Trace the center line of the default Pinyon lettering, including loops and descenders.
@@ -93,7 +93,7 @@ function play(){
  const token=++generation
  waiting=true
  audio.muted=mute
- if(Math.abs(audio.currentTime-elapsed)>.025)audio.currentTime=elapsed
+ if(blocked&&elapsed>audio.currentTime+.035)audio.currentTime=elapsed
  audio.play().catch(e=>{
   if(token!==generation)return
   waiting=false
@@ -144,13 +144,21 @@ function resume(){
  raf=requestAnimationFrame(render)
 }
 function suspend(){
- cancelAnimationFrame(raf);raf=0;generation++;audio?.pause();waiting=false
+ cancelAnimationFrame(raf);raf=0;generation++
+ // A visibility event can arrive well after the last frame on a slow GPU.
+ // Preserve the decoder position instead of seeking back to that frame.
+ if(audio&&!audio.paused){
+  audio.pause()
+  elapsed=Math.max(elapsed,audio.currentTime)
+ }
+ waiting=false
  fingers.clear();down=null
 }
 document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume())
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;suspend()})
 canvas.addEventListener('webglcontextrestored',()=>{lost=false;if(ready)warm()})
 function render(now){
+ now=performance.now()
  raf=0
  if(lost||document.hidden)return
  const dt=Math.max(0,now-prev)*.001
@@ -162,7 +170,8 @@ function render(now){
    active&&(waiting||audio.seeking||blocked&&!mute))
  }
  time=score.scene(elapsed)
- const autoView=C.autoCamera?clamp((time-cues.away)/(cues.distant-cues.away))-clamp((time-cues.back)/(cues.end-cues.back)):0
+ U.pulse.value=pulseAt(elapsed)
+ const autoView=C.autoCamera?clamp((time-cues.away)/(cues.distant-cues.away))-clamp((time-cues.back)/(cues.near-cues.back)):0
  if(override===null)view=autoView
  else view+=Math.sign(override-view)*Math.min(dt/1.55,Math.abs(override-view))
  let f=s(0,1,view)
@@ -178,11 +187,12 @@ function render(now){
  }
  if(spin)angle+=dt*.43
  let factor=Math.min(1,wide*(portrait?.88:1.04))*zoom*(1+.06*s(5.6,7,time)*(1-s(8.62,9.8,time)))
+ factor*=1+.045*s(27.5,28.74,time)*(1-s(29.1,30.6,time))
  let distance=1000/factor*(1+1.32*f)
  camera.position.set(0,sin(tilt)*distance-36*f,cos(tilt)*distance);camera.lookAt(0,-36*f,0);tree.rotation.x=f*.21
  U.zoom.value=1000/distance;U.yaw.value=angle;U.pitch.value=tilt
- tree.rotation.y=time*.34+angle+f*1.36
- crystal.rotation.y=.29*sin(time*1.4)+angle;crystal.scale.setScalar(.00001+s(8.23,8.53,time)+.35*s(8.26,8.44,time)*(1-s(8.44,8.9,time)))
+ tree.rotation.y=time*.34+angle+f*1.36+1.1*s(23.41,27.5,time)
+ crystal.rotation.y=.29*sin(time*1.4)+angle;crystal.scale.setScalar(.00001+.065*U.pulse.value*s(8.23,8.44,time)+s(8.23,8.53,time)+.35*s(8.26,8.44,time)*(1-s(8.44,8.9,time)))
  let p=pathAt(time);comet.position.set(p.x-512,p.y,p.z)
  crown.visible=time>8.6&&time<9.7;for(const o of miniature)o.visible=time>23.4&&time<25.7;for(const o of intro)o.visible=time<3
  comet.visible=time<3.1;flash.visible=time>2.68&&time<3.4

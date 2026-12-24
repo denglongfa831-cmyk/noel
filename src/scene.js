@@ -9,6 +9,7 @@ const U={},uniform=(k,value)=>U[k]={value}
 for(let k of ['t','farView','pink','pixel','aspect','yaw','pitch','screenH','zoom'])uniform(k,0)
 let W,H,D,wide,portrait
 uniform("lean",0)
+uniform("pulse",0)
 const target=new T.WebGLRenderTarget(1,1,{samples:devicePixelRatio>1.6?0:2,depthBuffer:false}),blurA=new T.WebGLRenderTarget(1,1,{depthBuffer:false}),blurB=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
 function resize(){
  if(!innerWidth||!innerHeight)return
@@ -21,7 +22,7 @@ function resize(){
  U.aspect.value=camera.aspect=wide;U.screenH.value=H*D;U.pixel.value=H*D/576;camera.updateProjectionMatrix()
 }
 onresize=resize;resize()
-const gl=`uniform float lean,t,farView,pink,pixel,aspect,yaw,pitch,screenH,zoom;
+const gl=`uniform float pulse,lean,t,farView,pink,pixel,aspect,yaw,pitch,screenH,zoom;
 float sat(float a){return clamp(a,0.,1.);}
 float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float noise(vec2 p){vec2 f=fract(p); f=f*f*(3.-2.*f);vec2 i=floor(p);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -155,7 +156,7 @@ pos.y+=(1.-k)*44.;
 pos.xz+=vec2(sin(info.x*852.),cos(info.x*322.))*(1.-k)*95.;
 `+project+`
 float front=smoothstep(-.77,.98,(1000./zoom+mv.z)/(18.+u*164.));
-float tw=.68+.32*sin(t*(1.+info.y*3.)+info.x*345.);
+float tw=.68+.13*pulse+.32*sin(t*(1.+info.y*3.)+info.x*345.);
 float lum=(.35+.77*sqrt(u))*k*(.43+.73*front)*(.44+info.y*1.7)*tw*(.81-.29*farView)*clamp(zoom*1.48,.65,1.)*clamp(pixel,.7,1.);
 col=mix(vec3(.47,.64,.88),vec3(.79,.96,1.),info.x)*lum;`
 tree.add(cloud(filament,growth+`col*=(1.+lean*2.12)*.151*pixel*(1.-info.z*.78);`,lineFrag,T.LineSegments))
@@ -179,7 +180,7 @@ for(let j=0;j<2;j++){
  col=mix(silver,vec3(1.,.79,.5),info.y)*k*(.1+.9*vis)*mix(1.,smoothstep(7.98,8.65,t),info.y);
  `
  tree.add(cloud(wire,wrap+`col*=mix(.62,.34,info.y);`,lineFrag,T.Line))
- tree.add(cloud(points,wrap+`float lit=pow(info.z,32.)*(.82+.55*sin(t*4.+info.w*55.));gl_PointSize=scale*(2.+lit*3.8+3.*(1.-info.y));col*=mix(.031+.095*(1.-smoothstep(7.5,8.65,t)),.012+lit*2.55,info.y)+bell(edge*38.)*1.1;`))
+ tree.add(cloud(points,wrap+`float lit=(1.+.32*pulse)*pow(info.z,32.)*(.82+.55*sin(t*4.+info.w*55.));gl_PointSize=scale*(2.+lit*3.8+3.*(1.-info.y));col*=mix(.031+.095*(1.-smoothstep(7.5,8.65,t)),.012+lit*2.55,info.y)+bell(edge*38.)*1.1;`))
 }
 let star=batch(),edges=batch()
 function corner(i){let a=pi*.5+i*pi/5,r=i%2?11.7:28;return [r*cos(a),r*sin(a),0]}
@@ -193,7 +194,7 @@ for(let i=0;i<10;i++){
  edges.put(...a);edges.put(...b);edges.put(...a);edges.put(0,0,8*sign)
  }}
 let crystal=new T.Group();world.add(crystal);crystal.position.y=229
-let starVS=project+`col=vec3(.79,.95,1.)*(.47+.21*sin(info.x*525.+t*4.)+.18*info.y);gl_PointSize=max(1.,scale*1.74);`
+let starVS=project+`col=vec3(.79,.95,1.)*(.47+.23*pulse+.21*sin(info.x*525.+t*4.)+.18*info.y);gl_PointSize=max(1.,scale*1.74);`
 crystal.add(cloud(star,starVS+"col*=.38*(1.-.48*farView);" ),cloud(edges,starVS,lineFrag,T.LineSegments))
 let snow=batch(),lake=batch()
 for(let i=0;i<7600;i++)snow.put(G()*1450,R()*1310,R()*2450-1660,R(),R(),R(),R())

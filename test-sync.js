@@ -24,3 +24,25 @@ for(const hz of [60,90,120]){
  console.log(hz,peak)
  assert.ok(peak<.002)
 }
+// Check the released track and the full scene at each display cadence.
+const markers=JSON.parse(fs.readFileSync('src/markers.json','utf8'))
+const actual=makeTimeline(markers.points)
+for(const [x,y] of markers.points){
+ assert.ok(Math.abs(actual.seconds(y)-x)<1e-8)
+ assert.ok(Math.abs(actual.scene(x)-y)<1e-8)
+}
+for(const hz of [60,90,120]){
+ let x=0,y=0,next=1,late=0
+ for(let i=1;i<=Math.ceil(hz*actual.duration)+1;i++){
+  x=advance(x,1/hz,Math.floor(i/hz*500)/500,false)
+  const scene=actual.scene(x)
+  assert.ok(scene>=y)
+  y=scene
+  while(next<markers.points.length&&y>=markers.points[next][1]){
+   late=Math.max(late,i/hz-markers.points[next++][0])
+  }
+ }
+ assert.equal(next,markers.points.length)
+ assert.ok(late<1/hz+.002)
+ console.log(hz,'max cue latency ms',late*1000)
+}
