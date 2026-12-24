@@ -2,7 +2,7 @@
 
 [现有正式站](https://denglongfa831-cmyk.github.io/noel/) · [GitHub](https://github.com/denglongfa831-cmyk/noel)
 
-本地同步开发版暂为无声预览。目标录音为 Mariah Carey 1994 年原版《All I Want for Christmas Is You》。尚未收到授权母带或完成逐拍编排，正式站维持原版。请勿将无声预览覆盖到正式站。
+当前正式版为无声版，已移除旧配乐。目标录音为 Mariah Carey 1994 年原版《All I Want for Christmas Is You》，待取得授权音频后再进行逐拍编排。
 
 ## 打开与互动
 
